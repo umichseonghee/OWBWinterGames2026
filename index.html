@@ -1,50 +1,492 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OWB Winter Games</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#00274c;color:white;font:1.5vw 'Segoe UI',sans-serif;height:100dvh;display:flex;flex-direction:column}header,footer,nav{display:flex;align-items:center;gap:1vw;padding:2vh 4vw}header{border-bottom:1px solid #51708d;font-weight:600}b,strong{color:#ffcb05}header span{margin-right:auto}main{flex:1;display:grid;align-content:center;text-align:center;padding:1vh 6vw;background:radial-gradient(ellipse at bottom,#07476b,transparent 75%)}small{font-size:1.6vw;text-transform:uppercase;letter-spacing:.16em;color:#ffcb05;font-weight:700}h1{font-size:min(5vw,9vh);line-height:1.1;margin:3vh 0;text-wrap:balance}p{font-size:min(2.4vw,4.6vh);line-height:1.35;margin:1vh auto;max-width:80vw;text-wrap:balance;color:#daeff9}button,select{background:#103c60;color:white;border:1px solid #7997af;padding:.45em .75em;border-radius:.35em;font:inherit;cursor:pointer}button:hover,button:focus-visible,select:focus-visible{outline:3px solid #ffcb05}button:disabled{opacity:.45}#next{background:#ffcb05;color:#00274c;font-weight:bold}footer{justify-content:space-between;background:#001e38}nav{justify-content:space-between}nav div{display:flex;align-items:center;gap:.7vw}nav strong{font-size:2.2vw;min-width:2ch;text-align:center}nav button{padding:.15em .55em;font-size:1.8vw}#time{font-variant-numeric:tabular-nums;font-size:2vw}select{max-width:32vw}
+input{font:inherit;width:12vw;padding:.45em;border-radius:.3em;border:none;color:#00274c}#setup{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1vw;margin:3vh auto 0}#setup[hidden]{display:none}nav div{flex:1;justify-content:center;min-width:0}nav span{overflow-wrap:anywhere;max-width:12vw}h1{overflow-wrap:anywhere}h1.long{font-size:min(3.5vw,6vh)}nav{padding:1vh 2vw}body{min-height:100dvh;height:auto}main{min-height:55vh}input:focus{outline:4px solid #ffcb05}
+@media(max-aspect-ratio:1/1){body,button,select,input{font-size:3vw}header span{display:none}header{justify-content:space-between}nav{display:grid;grid-template-columns:1fr 1fr}nav strong,nav button,#time,small{font-size:4vw}nav span{max-width:18vw}h1,h1.long{font-size:6vw}p{font-size:4vw}input{width:27vw}#setup label{width:45%}footer{padding:2vh 1vw}}
 </style>
 <header><b>❄ &nbsp; OWB WINTER GAMES</b><span>Michigan Medicine &nbsp; / &nbsp; Office of Well-Being</span><button id="timer">Start</button><b id="time"></b><button id="reset">Reset timer</button></header>
-<main aria-live="polite"></main><nav aria-label="Team scores"></nav>
-<footer><button id="back">← Back</button><select aria-label="Jump to activity"></select><span id="count"></span><button id="full">Full screen</button><button id="next">Next →</button></footer>
+<main><article aria-live="polite"></article><div id="setup"><label>Teams <select id="teams"><option>2</option><option>3</option><option>4</option></select></label></div></main><nav aria-label="Team scores"></nav>
+<footer><button id="back">← Back</button><select id="jump" aria-label="Jump to activity"></select><span id="count"></span><button id="full">Full screen</button><button id="next">Next →</button></footer>
 <script>
-const $=s=>document.querySelector(s), pages=[], scores=[0,0,0,0],teams=['A','B','C','D'];
-function add(label,title,detail,seconds=0,section=''){pages.push({label,title,detail,seconds,section})}
-add('Holiday team celebration','The OWB Winter Games','Four teams. Three rounds. One highly unofficial title.',0,'Welcome')
-add('Around the table','Find your team','Join the people seated nearest you in groups A, B, C and D. Choose a volunteer to write. Share ideas aloud or on paper. Passing is always fine.')
-add('Warm-up  /  No points','What’s one small thing we agree on?','Find two unexpected things at least three teammates share. Try a winter comfort food, a favorite small luxury or an oddly specific pet peeve. Keep it light.',240,'Warm-up')
-add('Warm-up  /  Optional','Which discovery surprised you?','Offer one finding without naming names. The host can read it for you.')
-add('Round 1  /  5 points available','Read the room','Predict which option will get more votes across the room. Write A or B before anyone votes. Then vote individually with one finger for A or two for B. You can abstain. Score one per correct prediction. Everyone scores on a tie.',0,'1  Read the room')
-const polls=[
-['One office upgrade','A · A parking spot right by the door','B · A private, always-available quiet room'],
-['The better calendar surprise','A · Every meeting ends ten minutes early','B · One entire afternoon free of meetings each week'],
-['One winter superpower','A · Your windshield is always clear','B · Your boots never track slush indoors'],
-['You can retire one phrase forever','A · “Just circling back”','B · “Let’s take this offline”'],
-['A gift from the IT department','A · Undo Send works for 24 hours','B · The printer always works on the first try']]
-polls.forEach(([q,a,b],i)=>add('Read the room  /  '+(i+1)+' of 5',q,a+'<br>'+b+'<br><br>Lock in your prediction. Vote on the host’s cue.',30))
-add('Score check  /  Round 1','How well did you read the room?','One point per correct prediction. A tied vote earns every team a point. Report your total out of five.')
-add('Round 2  /  6 points available','The missing word','Find one word that comes before all three clues to make familiar words or phrases. For example, <b>coat · drop · bow</b> gives <b>rain</b>. Write your answer quietly.',0,'2  The missing word')
-const clues=[['ball · day · globe','Snow','Snowball · Snow day · Snow globe'],['cake · light · walk','Moon','Mooncake · Moonlight · Moonwalk'],['clip · trail · cut','Paper','Paper clip · Paper trail · Paper cut'],['zone · line · table','Time','Time zone · Timeline · Timetable'],['break · shop · table','Coffee','Coffee break · Coffee shop · Coffee table'],['storm · teaser · freeze','Brain','Brainstorm · Brain teaser · Brain freeze']]
-clues.forEach(([q,a,d],i)=>{add('Missing word  /  '+(i+1)+' of 6',q,'What comes before all three?',50);add('Answer  /  '+(i+1)+' of 6',a,d+'<br>One point for a valid link.')})
-add('Score check  /  Round 2','Add your six answers','Report your total out of six. An alternative counts if all three expressions work.')
-add('Round 3  /  6 points available','Closest wins','Make one estimate per team. No devices. Going over is fine. Closest earns two points, second closest earns one. Ties share the higher score. If two tie for first, skip second place.',0,'3  Closest wins')
-const puzzles=[
-['The great calendar rescue','A group of 21 people ends a meeting 8 minutes early every week for 12 weeks. How many <b>person-hours</b> does the group save in total?','33.6 person-hours','21 × 8 × 12 = 2,016 minutes. Divide by 60.'],
-['The cookie exchange','All 21 guests give exactly one cookie to every other guest. How many cookies change hands in total?','420 cookies','Each of the 21 guests gives away 20 cookies.'],
-['The seating committee','From 21 attendees, how many different groups of three could you choose? The order of the three people doesn’t matter.','1,330 groups','21 × 20 × 19 gives all ordered choices. Each group appears in six orders, so divide by six.']]
-puzzles.forEach(([q,d,a,e],i)=>{add('Closest wins  /  '+(i+1)+' of 3',q,d+'<br><br>Write one number. Reveal together.',90);add('Answer  /  '+(i+1)+' of 3',a,e+'<br>Closest +2 &nbsp; · &nbsp; Second +1')})
-add('Final standings','Check the scores','If first place is tied, play the tiebreaker. Otherwise jump to Champions using the menu below.',0,'Standings')
-add('Tiebreaker  /  Tied teams only','How long is the celebration?','Write the number of seconds in a two-hour party for all 21 guests combined. Closest wins. If still tied, share the title.',30,'Tiebreaker')
-add('Tiebreaker  /  Answer','151,200 person-seconds','21 × 2 × 60 × 60. Give a sole winner one bonus point. If a smaller group ties for closest, give each of them one bonus point.')
-add('OWB Winter Games  /  Champions','', 'Congratulations! Your bragging rights take effect immediately. No follow-up meeting required.',0,'Champions')
+const pages=[
+ {
+  "section": "Setup",
+  "label": "Michigan Medicine  /  Holiday celebration",
+  "title": "OWB Winter Games",
+  "detail": "Choose your teams. The host keeps score and sits out the vote.",
+  "seconds": 0
+ },
+ {
+  "section": "Opening remarks",
+  "label": "Opening remarks  /  1 of 5",
+  "title": "Since we spend much of our time thinking about how to improve the well-being of everyone else, we thought we'd take a little time today to simply enjoy each other's company.",
+  "detail": "",
+  "seconds": 0
+ },
+ {
+  "section": "",
+  "label": "Opening remarks  /  2 of 5",
+  "title": "In the spirit of well-being, we've also decided to introduce a completely unnecessary level of competition.",
+  "detail": "",
+  "seconds": 0
+ },
+ {
+  "section": "",
+  "label": "Opening remarks  /  3 of 5",
+  "title": "Welcome to the inaugural OWB Winter Games.",
+  "detail": "",
+  "seconds": 0
+ },
+ {
+  "section": "",
+  "label": "Opening remarks  /  4 of 5",
+  "title": "There are three rounds, a highly sophisticated scoring system, and absolutely no professional development objectives. You won't be asked to sing, dance, perform, or share your deepest feelings.",
+  "detail": "",
+  "seconds": 0
+ },
+ {
+  "section": "",
+  "label": "Opening remarks  /  5 of 5",
+  "title": "Your only responsibility is to help your team win. Or enjoy your lunch. Both are perfectly acceptable.",
+  "detail": "",
+  "seconds": 0
+ },
+ {
+  "section": "Find Common Ground",
+  "label": "Warm-up  /  No points",
+  "title": "Find Common Ground",
+  "detail": "Can we find five things we all agree on outside work? Try a small luxury, an overrated trend, a favorite snack or a pet peeve. Play as one group or try it within each team. Passing is fine.",
+  "seconds": 300
+ },
+ {
+  "section": "1  Read the Room",
+  "label": "Round 1  /  16 points",
+  "title": "Read the Room",
+  "detail": "Predict how many players across all teams will vote A. Write one number per team. Then everyone except the host votes individually. Show one finger for A, two for B. Exact = 2 points. Off by one = 1.",
+  "seconds": 0
+ },
+ {
+  "section": "",
+  "label": "Read the Room  /  1 of 8",
+  "title": "One office upgrade",
+  "detail": "<b>A</b> &nbsp; A guaranteed spot by the entrance<br><b>B</b> &nbsp; A private quiet room whenever you want<br><br>Lock in your count of A votes. Vote together on cue.",
+  "seconds": 30
+ },
+ {
+  "section": "",
+  "label": "Read the Room  /  2 of 8",
+  "title": "Protect your calendar",
+  "detail": "<b>A</b> &nbsp; Every meeting ends ten minutes early<br><b>B</b> &nbsp; One meeting-free afternoon every week<br><br>Lock in your count of A votes. Vote together on cue.",
+  "seconds": 30
+ },
+ {
+  "section": "",
+  "label": "Read the Room  /  3 of 8",
+  "title": "Michigan winter magic",
+  "detail": "<b>A</b> &nbsp; Your windshield is always clear<br><b>B</b> &nbsp; Your boots never track slush indoors<br><br>Lock in your count of A votes. Vote together on cue.",
+  "seconds": 30
+ },
+ {
+  "section": "",
+  "label": "Read the Room  /  4 of 8",
+  "title": "Retire one phrase forever",
+  "detail": "<b>A</b> &nbsp; “Just circling back”<br><b>B</b> &nbsp; “Let’s take this offline”<br><br>Lock in your count of A votes. Vote together on cue.",
+  "seconds": 30
+ },
+ {
+  "section": "",
+  "label": "Read the Room  /  5 of 8",
+  "title": "A gift from IT",
+  "detail": "<b>A</b> &nbsp; Undo Send works for 24 hours<br><b>B</b> &nbsp; Every printer works on the first try<br><br>Lock in your count of A votes. Vote together on cue.",
+  "seconds": 30
+ },
+ {
+  "section": "",
+  "label": "Read the Room  /  6 of 8",
+  "title": "You have a free Saturday",
+  "detail": "<b>A</b> &nbsp; Make plans with friends<br><b>B</b> &nbsp; Tell absolutely nobody that you’re free<br><br>Lock in your count of A votes. Vote together on cue.",
+  "seconds": 30
+ },
+ {
+  "section": "",
+  "label": "Read the Room  /  7 of 8",
+  "title": "The last snack on the table",
+  "detail": "<b>A</b> &nbsp; Something salty and crunchy<br><b>B</b> &nbsp; Something warm and chocolatey<br><br>Lock in your count of A votes. Vote together on cue.",
+  "seconds": 30
+ },
+ {
+  "section": "",
+  "label": "Read the Room  /  8 of 8",
+  "title": "Your inbox gains one power",
+  "detail": "<b>A</b> &nbsp; It summarizes every long thread<br><b>B</b> &nbsp; It quietly removes unnecessary reply-alls<br><br>Lock in your count of A votes. Vote together on cue.",
+  "seconds": 30
+ },
+ {
+  "section": "",
+  "label": "Round 1  /  Score check",
+  "title": "How well did you read the room?",
+  "detail": "Compare your prediction with the actual number of A votes each time. Add up your points out of 16 and tell the host.",
+  "seconds": 0
+ },
+ {
+  "section": "2  The Missing Word",
+  "label": "Round 2  /  11 points",
+  "title": "The Missing Word",
+  "detail": "Find one word that goes before each clue. For coat, drop and bow, the answer is rain. Write quietly and reveal together. One point each. The last puzzle is worth two.",
+  "seconds": 0
+ },
+ {
+  "section": "",
+  "label": "Missing word  /  1 of 10  /  1 point",
+  "title": "ball · day · globe",
+  "detail": "What comes before each clue?",
+  "seconds": 40
+ },
+ {
+  "section": "",
+  "label": "Answer  /  1 of 10  /  1 point",
+  "title": "Snow",
+  "detail": "<b>Snow</b> + ball &nbsp; · &nbsp; <b>Snow</b> + day &nbsp; · &nbsp; <b>Snow</b> + globe",
+  "seconds": 0
+ },
+ {
+  "section": "",
+  "label": "Missing word  /  2 of 10  /  1 point",
+  "title": "clip · trail · cut",
+  "detail": "What comes before each clue?",
+  "seconds": 40
+ },
+ {
+  "section": "",
+  "label": "Answer  /  2 of 10  /  1 point",
+  "title": "Paper",
+  "detail": "<b>Paper</b> + clip &nbsp; · &nbsp; <b>Paper</b> + trail &nbsp; · &nbsp; <b>Paper</b> + cut",
+  "seconds": 0
+ },
+ {
+  "section": "",
+  "label": "Missing word  /  3 of 10  /  1 point",
+  "title": "break · shop · table",
+  "detail": "What comes before each clue?",
+  "seconds": 40
+ },
+ {
+  "section": "",
+  "label": "Answer  /  3 of 10  /  1 point",
+  "title": "Coffee",
+  "detail": "<b>Coffee</b> + break &nbsp; · &nbsp; <b>Coffee</b> + shop &nbsp; · &nbsp; <b>Coffee</b> + table",
+  "seconds": 0
+ },
+ {
+  "section": "",
+  "label": "Missing word  /  4 of 10  /  1 point",
+  "title": "fly · place · drill",
+  "detail": "What comes before each clue?",
+  "seconds": 40
+ },
+ {
+  "section": "",
+  "label": "Answer  /  4 of 10  /  1 point",
+  "title": "Fire",
+  "detail": "<b>Fire</b> + fly &nbsp; · &nbsp; <b>Fire</b> + place &nbsp; · &nbsp; <b>Fire</b> + drill",
+  "seconds": 0
+ },
+ {
+  "section": "",
+  "label": "Missing word  /  5 of 10  /  1 point",
+  "title": "case · worm · mark",
+  "detail": "What comes before each clue?",
+  "seconds": 40
+ },
+ {
+  "section": "",
+  "label": "Answer  /  5 of 10  /  1 point",
+  "title": "Book",
+  "detail": "<b>Book</b> + case &nbsp; · &nbsp; <b>Book</b> + worm &nbsp; · &nbsp; <b>Book</b> + mark",
+  "seconds": 0
+ },
+ {
+  "section": "",
+  "label": "Missing word  /  6 of 10  /  1 point",
+  "title": "zone · line · capsule",
+  "detail": "What comes before each clue?",
+  "seconds": 40
+ },
+ {
+  "section": "",
+  "label": "Answer  /  6 of 10  /  1 point",
+  "title": "Time",
+  "detail": "<b>Time</b> + zone &nbsp; · &nbsp; <b>Time</b> + line &nbsp; · &nbsp; <b>Time</b> + capsule",
+  "seconds": 0
+ },
+ {
+  "section": "",
+  "label": "Missing word  /  7 of 10  /  1 point",
+  "title": "storm · teaser · freeze",
+  "detail": "What comes before each clue?",
+  "seconds": 40
+ },
+ {
+  "section": "",
+  "label": "Answer  /  7 of 10  /  1 point",
+  "title": "Brain",
+  "detail": "<b>Brain</b> + storm &nbsp; · &nbsp; <b>Brain</b> + teaser &nbsp; · &nbsp; <b>Brain</b> + freeze",
+  "seconds": 0
+ },
+ {
+  "section": "",
+  "label": "Missing word  /  8 of 10  /  1 point",
+  "title": "house · bulb · year",
+  "detail": "What comes before each clue?",
+  "seconds": 40
+ },
+ {
+  "section": "",
+  "label": "Answer  /  8 of 10  /  1 point",
+  "title": "Light",
+  "detail": "<b>Light</b> + house &nbsp; · &nbsp; <b>Light</b> + bulb &nbsp; · &nbsp; <b>Light</b> + year",
+  "seconds": 0
+ },
+ {
+  "section": "",
+  "label": "Missing word  /  9 of 10  /  1 point",
+  "title": "walk · word · roads",
+  "detail": "What comes before each clue?",
+  "seconds": 40
+ },
+ {
+  "section": "",
+  "label": "Answer  /  9 of 10  /  1 point",
+  "title": "Cross",
+  "detail": "<b>Cross</b> + walk &nbsp; · &nbsp; <b>Cross</b> + word &nbsp; · &nbsp; <b>Cross</b> + roads",
+  "seconds": 0
+ },
+ {
+  "section": "",
+  "label": "Missing word  /  10 of 10  /  Double points",
+  "title": "cover · study · current",
+  "detail": "What comes before each clue?",
+  "seconds": 40
+ },
+ {
+  "section": "",
+  "label": "Answer  /  10 of 10  /  Double points",
+  "title": "Under",
+  "detail": "<b>Under</b> + cover &nbsp; · &nbsp; <b>Under</b> + study &nbsp; · &nbsp; <b>Under</b> + current",
+  "seconds": 0
+ },
+ {
+  "section": "",
+  "label": "Round 2  /  Score check",
+  "title": "Report your total out of 11",
+  "detail": "Other answers count if all three combinations are familiar words or phrases.",
+  "seconds": 0
+ },
+ {
+  "section": "3  Closest Wins",
+  "label": "Round 3  /  18 points possible",
+  "title": "Closest Wins",
+  "detail": "Write one estimate per team. No devices. A sole closest team earns 2 points. Teams tied for closest get 1 each. Add 1 for an exact answer, even in a tie.",
+  "seconds": 0
+ },
+ {
+  "section": "",
+  "label": "Closest Wins  /  1 of 6",
+  "title": "The inbox that never sleeps",
+  "detail": "One email arrives every minute for all 366 days of a leap year. How many emails arrive?",
+  "seconds": 60
+ },
+ {
+  "section": "",
+  "label": "Answer  /  1 of 6",
+  "title": "527,040 emails",
+  "detail": "366 × 24 × 60 = 527,040. Good luck clearing those notifications.",
+  "seconds": 0
+ },
+ {
+  "section": "",
+  "label": "Closest Wins  /  2 of 6",
+  "title": "The cocoa bar",
+  "detail": "There are 10 toppings. You must choose exactly 3 different ones. How many combinations are possible if order doesn’t matter?",
+  "seconds": 60
+ },
+ {
+  "section": "",
+  "label": "Answer  /  2 of 6",
+  "title": "120 combinations",
+  "detail": "10 × 9 × 8 divided by the 6 orders of each trio.",
+  "seconds": 0
+ },
+ {
+  "section": "",
+  "label": "Closest Wins  /  3 of 6",
+  "title": "A very long weekend",
+  "detail": "You start a playlist of 500 songs. Each lasts 4 minutes. How many hours of music is that? Round to the nearest whole hour.",
+  "seconds": 60
+ },
+ {
+  "section": "",
+  "label": "Answer  /  3 of 6",
+  "title": "33 hours",
+  "detail": "2,000 minutes is 33 hours and 20 minutes.",
+  "seconds": 0
+ },
+ {
+  "section": "",
+  "label": "Closest Wins  /  4 of 6",
+  "title": "The office snowstorm",
+  "detail": "Each sheet of paper is 0.1 mm thick. How many sheets would make a stack 2.5 meters tall? Ignore compression.",
+  "seconds": 60
+ },
+ {
+  "section": "",
+  "label": "Answer  /  4 of 6",
+  "title": "25,000 sheets",
+  "detail": "2.5 meters is 2,500 mm. Divide by 0.1 mm per sheet.",
+  "seconds": 0
+ },
+ {
+  "section": "",
+  "label": "Closest Wins  /  5 of 6",
+  "title": "One billion seconds",
+  "detail": "Count one number per second without stopping. About how many years to reach one billion? Use 365 days per year and round to the nearest year.",
+  "seconds": 60
+ },
+ {
+  "section": "",
+  "label": "Answer  /  5 of 6",
+  "title": "32 years",
+  "detail": "1,000,000,000 divided by 31,536,000 seconds per year is about 31.7.",
+  "seconds": 0
+ },
+ {
+  "section": "",
+  "label": "Closest Wins  /  6 of 6",
+  "title": "The group photo",
+  "detail": "Eight people stand in a single row. How many different lineups could the photographer arrange?",
+  "seconds": 60
+ },
+ {
+  "section": "",
+  "label": "Answer  /  6 of 6",
+  "title": "40,320 lineups",
+  "detail": "8 × 7 × 6 × 5 × 4 × 3 × 2 × 1. Everyone gets a turn on the end.",
+  "seconds": 0
+ },
+ {
+  "section": "Standings",
+  "label": "Score check",
+  "title": "Who’s in the lead?",
+  "detail": "Add the last round’s totals. If first place is tied, continue. Otherwise jump to Champions or Who Said That? in the menu.",
+  "seconds": 0
+ },
+ {
+  "section": "Tiebreaker",
+  "label": "Tied leaders only  /  Closest wins",
+  "title": "A year of Fridays",
+  "detail": "How many seconds are in exactly 52 Fridays, each lasting 24 hours?",
+  "seconds": 45
+ },
+ {
+  "section": "",
+  "label": "Answer  /  Tiebreaker",
+  "title": "4,492,800 seconds",
+  "detail": "52 × 24 × 60 × 60 = 4,492,800. Give the nearest team or teams one bonus point. Share any remaining tie.",
+  "seconds": 0
+ },
+ {
+  "section": "Who Said That?",
+  "label": "Optional  /  No points",
+  "title": "Who Said That?",
+  "detail": "Pick one prompt together. Write a short answer on a folded slip without your name. Blank slips are welcome. The host shuffles and reads. Guess for fun. Authors can stay anonymous.",
+  "seconds": 0
+ },
+ {
+  "section": "",
+  "label": "Optional  /  Prompt 1 of 4",
+  "title": "Which tiny inconvenience would you pay to eliminate forever?",
+  "detail": "One prompt is plenty. Jump to Champions when ready.",
+  "seconds": 45
+ },
+ {
+  "section": "",
+  "label": "Optional  /  Prompt 2 of 4",
+  "title": "What everyday activity deserves its own Olympic event?",
+  "detail": "One prompt is plenty. Jump to Champions when ready.",
+  "seconds": 45
+ },
+ {
+  "section": "",
+  "label": "Optional  /  Prompt 3 of 4",
+  "title": "Which popular food would you happily skip?",
+  "detail": "One prompt is plenty. Jump to Champions when ready.",
+  "seconds": 45
+ },
+ {
+  "section": "",
+  "label": "Optional  /  Prompt 4 of 4",
+  "title": "What job outside healthcare would you be surprisingly good at?",
+  "detail": "One prompt is plenty. Jump to Champions when ready.",
+  "seconds": 45
+ },
+ {
+  "section": "Champions",
+  "label": "OWB Winter Games  /  Champions",
+  "title": "",
+  "detail": "Bragging rights take effect immediately. No follow-up meeting required.",
+  "seconds": 0
+ }
+];
+const $=s=>document.querySelector(s), scores=[0,0,0,0],teams=['A','B','C','D'];
+
+let n=2
+const names=teams.map(t=>'Team '+t)
+function nameAt(j){return names[j].trim()||'Team '+teams[j]}
+teams.forEach((t,j)=>{
+ const l=document.createElement('label'), f=document.createElement('input')
+ l.textContent=t+' ';f.value=names[j];f.maxLength=14;f.placeholder=names[j]
+ f.oninput=()=>{names[j]=f.value;scoreboard()}
+ l.append(f);$('#setup').append(l)
+})
+function scoreboard(){
+ $('nav').replaceChildren()
+ document.querySelectorAll('#setup input').forEach((f,j)=>f.parentNode.hidden=j>=n)
+ for(let j=0;j<n;j++){
+ const d=document.createElement('div')
+ d.innerHTML='<span></span><button>−</button><strong></strong><button>+</button>'
+ d.firstChild.textContent=nameAt(j)
+ const s=d.querySelector('strong');s.textContent=scores[j]
+ d.querySelectorAll('button').forEach((b,k)=>{
+ b.setAttribute('aria-label',(k?'Add to ':'Subtract from ')+teams[j])
+ b.onclick=()=>{scores[j]=Math.max(0,scores[j]+(k?1:-1));s.textContent=scores[j];draw()}
+ })
+ $('nav').append(d)
+ }
+}
+$('#teams').onchange=e=>{n=+e.target.value;scoreboard()}
 let i=0,remaining=0,end=0
-pages.forEach((p,k)=>{if(p.section)$('select').add(new Option(p.section,k))})
+pages.forEach((p,k)=>{if(p.section)$('#jump').add(new Option(p.section,k))})
 function clock(){if(end){remaining=Math.max(0,Math.ceil((end-Date.now())/1000));if(!remaining)end=0}$('#time').textContent=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');$('#timer').textContent=end?'Pause':remaining===pages[i].seconds?'Start':'Resume';$('#timer').disabled=!remaining}
 function resetClock(){remaining=pages[i].seconds;end=0;clock()}
 setInterval(clock,200);$('#timer').onclick=()=>{end=end?0:Date.now()+remaining*1000;clock()};$('#reset').onclick=resetClock
-function draw(){const p=pages[i];$('main').innerHTML='<small>'+p.label+'</small><h1>'+(p.title||'Team '+teams.filter((t,j)=>scores[j]===Math.max(...scores)).join(' & Team '))+'</h1><p>'+p.detail+'</p>';$('#count').textContent=(i+1)+' / '+pages.length;$('#back').disabled=!i;$('#next').disabled=i===pages.length-1;$('#next').textContent=pages[i+1]?.label.includes('Answer')?'Reveal →':'Next →';for(const el of ['#time','#timer','#reset'])$(el).hidden=!p.seconds;$('select').value=pages.findLastIndex((v,k)=>k<=i&&v.section)}
+
+function draw(){
+ const p=pages[i]
+ $('#setup').hidden=i!==0
+ $('article').innerHTML='<small>'+p.label+'</small><h1></h1><p>'+p.detail+'</p>'
+ const h=$('h1')
+ h.textContent=p.title||scores.slice(0,n).map((v,j)=>v===Math.max(...scores.slice(0,n))?nameAt(j):'').filter(Boolean).join(' & ')
+ h.classList.toggle('long',h.textContent.length>40)
+ $('#count').textContent=(i+1)+' / '+pages.length
+ $('#back').disabled=!i;$('#next').disabled=i===pages.length-1
+ $('#next').textContent=pages[i+1]?.label.includes('Answer')?'Reveal →':'Next →'
+ for(const el of ['#time','#timer','#reset'])$(el).hidden=!p.seconds
+ $('#jump').value=pages.findLastIndex((v,k)=>k<=i&&v.section)
+}
 function go(k){i=Math.min(pages.length-1,Math.max(0,k));resetClock();draw()}
-teams.forEach((t,j)=>{const d=document.createElement('div');d.innerHTML='Team '+t+' <button aria-label="Subtract from '+t+'">−</button><strong>0</strong><button aria-label="Add to '+t+'">+</button>';d.querySelectorAll('button').forEach((b,k)=>b.onclick=()=>{scores[j]=Math.max(0,scores[j]+(k?1:-1));d.querySelector('strong').textContent=scores[j];draw()});$('nav').append(d)})
-$('#next').onclick=()=>go(i+1);$('#back').onclick=()=>go(i-1);$('select').onchange=e=>{go(+e.target.value);e.target.blur()};$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
-document.onkeydown=e=>{if(e.target.tagName!=='SELECT'&&!e.repeat&&['ArrowLeft','ArrowRight'].includes(e.key))go(i+(e.key==='ArrowRight'?1:-1))}
+scoreboard()
+$('#next').onclick=()=>go(i+1);$('#back').onclick=()=>go(i-1);$('#jump').onchange=e=>{go(+e.target.value);e.target.blur()};$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+document.onkeydown=e=>{if(!['SELECT','INPUT'].includes(e.target.tagName)&&!e.repeat&&['ArrowLeft','ArrowRight'].includes(e.key))go(i+(e.key==='ArrowRight'?1:-1))}
 go(0)
 </script></html>
 
